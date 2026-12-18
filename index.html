@@ -105,13 +105,14 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-label" style="position:absolute;bottom:14%;left:0;right:0;text-align:center;font-family:sans-serif;font-size:14px;color:#ffd199;z-index:2;text-shadow:0 1px 4px #000;">Loading Pantang...</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":155580,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":155580,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -119,6 +120,7 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const statusLabel = document.getElementById('status-label');
 
 	let initializing = true;
 	let statusMode = '';
@@ -204,6 +206,14 @@ const engine = new Engine(GODOT_CONFIG);
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					const mbCur = (current / 1048576).toFixed(1);
+					const mbTot = (total / 1048576).toFixed(1);
+					if (statusLabel) {
+						statusLabel.textContent = pct >= 100
+							? 'Compiling WebGL2 / WASM (may take 10-20s on mobile)...'
+							: `Loading Pantang... ${pct}% (${mbCur} / ${mbTot} MB)`;
+					}
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
